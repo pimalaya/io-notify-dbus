@@ -32,12 +32,12 @@ checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 [[package]]
 name = "io-free"
 version = "0.1.0"
-source = "git+https://github.com/pimalaya/io-free?branch=master#7a2e402a7fb061aa4d5c6fe41de114f6428fc1e4"
+source = "git+https://github.com/pimalaya/io-free?branch=master#0492a3abdaec6061af9433c20178429fd9d0c25c"
 
 [[package]]
 name = "io-notify"
 version = "0.1.0"
-source = "git+https://github.com/pimalaya/io-notify?branch=master#992111736ab15fb12ea5d4f66c755906423e3313"
+source = "git+https://github.com/pimalaya/io-notify?branch=master#06198e14cf521ea8c7da2d706b8dc7e87b4c7f29"
 dependencies = [
  "io-free",
 ]
