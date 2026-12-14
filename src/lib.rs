@@ -12,7 +12,9 @@
 //! exports [`Module`] and [`Slot`], so a line reads
 //!
 //! ```rust,ignore
-//! io_free::app! {
+//! use io_free::app;
+//!
+//! app! {
 //!     notify: io_notify_dbus;
 //! }
 //! ```
@@ -108,11 +110,7 @@ impl NotifyDbus {
 
         match sent {
             Ok(_) => Ok(()),
-            Err(err)
-                if err
-                    .name()
-                    .is_some_and(|name| NOTIFY_UNAVAILABLE.contains(&name)) =>
-            {
+            Err(err) if notify_unavailable(err.name()) => {
                 debug!("no notification service: {err}");
                 Err(NotifySendError::Unavailable)
             }
@@ -153,6 +151,12 @@ fn app_name() -> String {
         .unwrap_or_default()
 }
 
+/// Whether a bus error named `name` means no notification service
+/// answers, rather than a failure of the service.
+fn notify_unavailable(name: Option<&str>) -> bool {
+    name.is_some_and(|name| NOTIFY_UNAVAILABLE.contains(&name))
+}
+
 /// The hints of `Notify` for `params`: `sound-name` when it names a sound.
 fn notify_hints(params: &NotifySendParams) -> PropMap {
     let mut hints = PropMap::new();
@@ -169,7 +173,7 @@ mod tests {
     use dbus::arg::RefArg;
     use io_notify::NotifySendParams;
 
-    use crate::notify_hints;
+    use crate::{notify_hints, notify_unavailable};
 
     #[test]
     fn a_sound_name_is_the_sound_name_hint() {
@@ -186,5 +190,30 @@ mod tests {
 
         assert_eq!(hints.len(), 1);
         assert_eq!(hints["sound-name"].0.as_str(), Some("alarm-clock-elapsed"));
+    }
+
+    #[test]
+    fn a_bus_without_a_notification_service_reads_as_unavailable() {
+        let names = [
+            "org.freedesktop.DBus.Error.ServiceUnknown",
+            "org.freedesktop.DBus.Error.NameHasNoOwner",
+            "org.freedesktop.DBus.Error.NoReply",
+            "org.freedesktop.DBus.Error.Spawn.ServiceNotFound",
+        ];
+
+        for name in names {
+            assert!(notify_unavailable(Some(name)), "{name}");
+        }
+    }
+
+    #[test]
+    fn any_other_bus_error_reads_as_a_failure() {
+        assert!(!notify_unavailable(Some(
+            "org.freedesktop.DBus.Error.AccessDenied"
+        )));
+        assert!(!notify_unavailable(Some(
+            "org.freedesktop.DBus.Error.Spawn.ChildExited"
+        )));
+        assert!(!notify_unavailable(None));
     }
 }

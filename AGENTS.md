@@ -13,7 +13,7 @@ This repository follows [Cairn](https://github.com/pimalaya/cairn) v0.2.0. By de
 - Run `nix develop --command cargo fmt` after code changes.
 - Every application whose catalogue holds a libdbus notify module uses this crate, and io-notify-zbus answers the same interface over zbus: a proposal names the consumers a behaviour change moves, and the twin it should follow.
 - The request lives in io-notify and the machinery in io-free: a change there is theirs, proposed in its own repository.
-- No test reaches the session bus of the machine running it: a case runs in a child process whose bus address leads nowhere.
+- No test reaches the session bus of the machine running it: a case runs in a child process whose bus address leads nowhere or to a private `dbus-daemon` the test starts.
 - Never adjust production code to fit a test: fix the test.
 - No em dashes in prose.
 - A user-facing change also lands in CHANGELOG.md, a release roll-up over the Cairn log.
